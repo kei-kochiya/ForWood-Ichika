@@ -1,0 +1,22 @@
+# Python & environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Datasets, precomputed LiDAR tensor caches, and intermediate predictions
+data/
+cache/
+cache2/
+cache6/
+preds/
+
+# Keep only the final v5 submission zip tracked if desired
+submissions/*.zip
+!submissions/sub_v5.zip
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log
