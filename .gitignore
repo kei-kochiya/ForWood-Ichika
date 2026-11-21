@@ -18,6 +18,7 @@ result.txt
 submissions/*.zip
 !submissions/sub_v5.zip
 !submissions/sub_v9_pure.zip
+!submissions/sub_v10_pure.zip
 
 # OS / editor artifacts
 .DS_Store

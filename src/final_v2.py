@@ -19,8 +19,8 @@ EXT = (0,)
 
 
 def _no_filter(h, kind):
-    if kind == "gauss4":
-        return gaussian_filter1d(h, 4.0)
+    if kind.startswith("gauss"):
+        return gaussian_filter1d(h, float(kind[5:]))
     if kind == "mean11":
         return uniform_filter1d(h, 11)
     if kind == "mean9":

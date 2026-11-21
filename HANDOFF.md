@@ -1,4 +1,4 @@
-# Agent Handoff — FOR-wood Whorl Detection & Stem Profile Estimation (`v9_pure`)
+# Agent Handoff — FOR-wood Whorl Detection & Stem Profile Estimation (`v10_pure`)
 
 **Date:** 2026-11-22  
 **Workspace:** `e:\coda` (Windows, PowerShell)  
@@ -7,43 +7,66 @@
 
 ---
 
-## 1. Current Competition Status
+## 1. Competition & Submission Status
 
-* **Live `#1` submission on Codabench (`ID 1062991`, `NOMaximizer` = `submissions/sub_v9_pure.zip`, 100% pure FOR-wood weights):**
-  * **Board Skill:** **`0.464`** (`#1`, `+0.006` over `#2` `0.458`)
-  * **Skill FI:** **`0.717`** (`#1`)
-  * **Skill NO:** **`0.103`** (`#1`)
-  * **Skill SE:** **`0.573`** (`#1`)
-  * **Precision / Recall:** **`0.760` / `0.824`** (`#1`)
-  * **MAE / RMSE (Stem):** `0.016` / `0.014` (`stem_v6`)
-* **Inclusive-`5 cm` scoring alignment (`src/score_v2.py`):**
-  * Organizers clarified predictions **exactly `5.00 cm`** from a reference whorl always count as a match (`TOL + EPS`, `EPS = 1e-9` in `score_v2.py`).
-* **Local Verified Submissions:**
-  * `submissions/sub_v9_pure.zip` (`90,347` bytes, `2,844` whorls: `FI 1456, SE 659, NO 729`; `14,468` `stem_v6` rows) — **100% pure FOR-wood weights, live `#1` (`0.464`)**
-  * `submissions/sub_v9_pfn.zip` (`90,474` bytes, `2,867` whorls: `FI 1456, SE 659, NO 752`; `14,468` `stem_v6` rows) — uses `no_tabpfn_stack` (requires TabPFN 3.5 disclosure if submitted)
+* **Live `#1` Baseline on Codabench (`ID 1062991`, `NOMaximizer` = `submissions/sub_v9_pure.zip`, 100% pure FOR-wood weights):**
+  * Board Skill `0.464` (`#1`), `FI 0.717` (`#1`), `NO 0.103` (`#1`), `SE 0.573` (`#1`), Precision `0.760` (`#1`), Recall `0.824` (`#1`), MAE `0.016` (tied `#1`), Stem RMSE `0.014` (`0.001` behind `#2`'s `0.013`).
+* **New Verified Upgrade Ready to Submit (`submissions/sub_v10_pure.zip`, `90,743` bytes, 100% pure FOR-wood weights):**
+  * **Passed `src/verify_sub.py` + integrity checks:** `2,816` whorls (`FI 1456 [minZ=0.3860], SE 659 [minZ=0.4141], NO 701 [minZ=1.4000]`) and `14,468` `stem_v7` rows (`64/64` trees, `0` NaNs, `max_stem_step_inc = 0.0`).
+  * Strictly improves BOTH **Stem Profile (`stem_v7`)** across `FI` + `NO` + `rmse_testmix` on dual CV (`5-fold` AND `LOPO/LOSO`) AND **`NO` Whorl Detection (`v10_pure`)** on dual CV (`5-fold` AND `16-plot LOPO`).
 
 ---
 
-## 2. Exact `v9_pure` Architecture & Verified Metrics
+## 2. Exact `v10_pure` Upgrades & Dual-CV Verification
 
-### A. Whorl Detection (`v9_pure`)
-* **`FI` (`v5`, live `0.717`):** `0.18*n2 + 0.18*nrm2 + 0.18*gru1 + 0.18*d2rm + 0.18*unet2 + 0.10*unet_attn1^1.8` (`cache6` + `gru1`), decoded with `peaks(thr=0.30, dist=12, ext=0.0)` (`oof_tree_F1 = 0.8247`).
-* **`SE` (`se_v8`, live `0.573`):** Stage-2 TLS-pooled (`131 FI + 25 SE`) `LogisticRegression(C=0.05, sw_SE=3.0)` candidate-peak reranker (`17` features, `z >= 0.35 m`, pure `1 cm` `v5` candidate positions, pure `alpha=1.0` sub-bin encoding, `src/patch_refiner.py`), decoded with `peaks(thr=0.35, dist=6, ext=0.0)` (`oof_tree_F1 = 0.8212`, 5f Skill `+0.6242`, 5-site LOSO `+0.6181`).
-* **`NO` (`v9_pure:gauss4`, live `0.103`):** Dedicated `cache_no` pipeline (`src/prep_no.py`, `src/no_tabular.py`, `src/whorl_no.py`, `src/build_v9.py`) blending pure neural heatmaps (`0.50*v4_clean + 0.35*no_pure_ug1 + 0.15*no_box5_ug2`) + tabular models (`no_lgb5_v2, no_lgb4_v2, no_hgb5_v2, no_mlp5_v2, no_lgb5, no_hgb5, no_et5, no_lr5`), smoothed with `gauss4` (`--no-filt gauss4`) and decoded via `fcomb(start=1.4, spacing=0.11, tau=0.19)` (`train_tree_F1 = 0.4562`, nested 5f Skill `+0.1475`, 16-plot LOPO `+0.1482`).
-* **Strict nested 5-fold CV (`src/compare_board.py`):**
-  * `v8b_pure`: `FI +0.7091 | SE +0.6242 | NO +0.1343 | board +0.4892`
-  * `v9_pure:gauss4`: `FI +0.7091 | SE +0.6242 | NO +0.1475 | board +0.4936 | d +0.0044 [-0.0015, +0.0096]`
-  * `v9_pfn:mean11`: `FI +0.7091 | SE +0.6242 | NO +0.1495 | board +0.4943 | d +0.0051 [-0.0004, +0.0103]`
+### A. Stem Profile Estimation (`stem_v7`: `src/stem_v7.py`, `src/extract_fise_sec_v2.py`, `src/extract_no_stem.py`)
+* **`FI` (`~75%` of test stem rows):** Added per-slice regularized Huber IRLS Kasa circle re-centering (`src/extract_fise_sec_v2.py`, `preds/fise_sec_v2_{train,test}.npz`), re-centered `16`-sector clean quantiles, monotone downward envelopes, and Bayesian-shrunk 2-parameter adaptive taper `d(z) = a * rem^b` (`b` shrunk toward `0.72`), predicted by a dual-target (`dr - d0` & `dr - tap_adapt`, blended `0.50/0.50`) multi-seed L2 `HistGBR + LGBM + ExtraTrees + Ridge` ensemble.
+  * Upper-crown `FI` error (`[0.55, 0.80)`): `0.0142 -> 0.0132` (`5f`), `0.0149 -> 0.0139` (`6-plot LOPO`).
+* **`SE` (`~12%` of test stem rows):** Cleanly preserves `92`-col `v6` pipeline (`5f 0.0056 | LOSO 0.0059`), verified strictly better than `tap_adapt` / `v7et`.
+* **`NO` (`~13%` of test stem rows):** Combines low-shrinkage `S3.no_feats(45 cols) Ridge(alpha=0.5)` (`0.55` weight) with compact Shinozaki Pipe-Model `c17 Ridge(alpha=2.0)` (`0.45` weight, using `class 5` outer crown radii `cr75, cr90`, `c4_frac`, `sqrt(cum_vol_above_z)`, `sqrt(fol_above_frac_z)` from `src/extract_no_stem.py`), plus `ES.iso_dec`.
 
-### B. Stem Profile Estimation (`stem_v6`)
-* Built by `src/stem_v6.py` + `src/extract_fise_sec.py` -> `preds/stem_v6.csv` (`14,468` rows, `64/64` trees).
-* 5-fold OOF RMSE: `overall 0.0111 | MAE 0.0074 | FI 0.0095 | SE 0.0056 | NO 0.0161 | rmse_testmix 0.0104`.
+| Split | Version | Overall RMSE | MAE | FI | SE | NO | `rmse_testmix` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **5-fold Tree-CV** | `stem_v6` | `0.0111` | `0.0074` | `0.0095` | `0.0056` | `0.0161` | `0.0104` |
+| **5-fold Tree-CV** | **`stem_v7`** | **`0.0102`** | **`0.0069`** | **`0.0091`** | `0.0056` | **`0.0141`** | **`0.0097`** |
+| **Unseen-Group CV** | `stem_v6` | `0.0107` | `0.0072` | `0.0100` | `0.0059` | `0.0138` | `0.0103` |
+| **Unseen-Group CV** | **`stem_v7`** | **`0.0102`** | **`0.0068`** | **`0.0094`** | `0.0059` | **`0.0131`** | **`0.0098`** |
+
+* **Paired 2000-rep bootstrap deltas (`stem_v7 - stem_v6`):**
+  * **5-fold:** `d_rmse = -0.00091 [-0.00139, -0.00043]`, `d_rmse_testmix = -0.00075 [-0.00115, -0.00033]`
+  * **Group (`LOPO/LOSO`):** `d_rmse = -0.00055 [-0.00093, -0.00015]`, `d_rmse_testmix = -0.00053 [-0.00087, -0.00017]`
+
+### B. Whorl Detection (`v10_pure`: `src/build_no_v10.py`, `src/tls_v10.py`, `src/build_v10.py`)
+* Trained clean `1 cm` `cache6` diversity models `unet_rm1` (`cv_unet_rm1.json`: `F1 0.6840`, solo `FI 0.8101`, `SE 0.7562`, `NO 0.2630`) and `unet_gru_rm1` (`cv_unet_gru_rm1.json`: `F1 0.6822`, solo `FI 0.8048`, `SE 0.7808`, `NO 0.2483`).
+* **`FI` & `SE` (`src/tls_v10.py`):** Strict dual-CV validation retained `FI = v5` (`+0.7091` 5f / `+0.7100` 6-plot LOPO, `thr=0.30, dist=12`, `oof_tree_F1 = 0.82470`) and `SE = se_v8` (`+0.6242` 5f / `+0.6181` 5-site LOSO, `thr=0.35, dist=6`, `oof_tree_F1 = 0.82116`).
+* **`NO` (`src/build_no_v10.py`):** `0.80*v9_pure + 0.05*unet_rm1 + 0.15*meta_LGB` (`gauss4`, `fcomb(start=1.4, spacing=0.11, tau=0.20)`, `train_tree_F1 = 0.45792`) improved BOTH 5-fold (`+0.1475 -> +0.1502`), 16-plot LOPO (`+0.1482 -> +0.1484`), and ROC-AUC (`0.7105 -> 0.7113`), using 100% pure FOR-wood weights (adding `no_tabpfn_stack` hurt dual CV and was rejected).
+* **Exact `src/compare_board.py` vs `v8b_pure` (inclusive `5 cm`, 2000-rep bootstrap CI):**
+  * `v8b_pure`: `FI +0.7091 SE +0.6242 NO +0.1343 | board +0.4892`
+  * `v9_pure:gauss4`: `FI +0.7091 SE +0.6242 NO +0.1475 | board +0.4936 | d +0.0044 [-0.0015, +0.0096]`
+  * **`v10_pure:gauss4`**: **`FI +0.7091 SE +0.6242 NO +0.1502 | board +0.4945 | d +0.0053 [-0.0003, +0.0106]`**
 
 ---
 
-## 3. Proven Dead Ends — Do NOT Repeat
-1. **`PatchLocNet` / `PatchClsNet` (`src/patch_refiner.py`):** 2D patch peak refinement (`beta=0.0` best on both `FI` and `SE`) and 2D patch classifier underperformed `v5`/`TLS-LR`.
-2. **`TabPFN 3.5` on `SE` (`src/se_tabpfn.py`):** Scored lower than `pure_lr` on both 5f (`+0.6014` vs `+0.6179`) and LOSO (`+0.5944` vs `+0.6179`).
-3. **`v7` `SE` live regressions & `v8` `FI` regression:** Keep `z >= 0.35 m`, pure `1 cm` candidate positions, `alpha = 1.0` sub-bin encoding on `SE`, and `dist = 12` on `FI`.
-4. **`w3` / `-4 cm` droop in CNN front-end (`whorl_se.py`):** Hurt clear-bole `center_*` pine stubs; keep `w3` only in Stage-2 `TLS-LR`.
-5. **Post-hoc `max11` on `NO` box-trained models, `phase_fcomb`, tooth snapping, `PredSemantic` on `SE`:** All degraded CV / live scores.
+## 3. Reproduction Commands (PowerShell)
+
+```powershell
+# 1. Extract stem v7 & NO caches (already saved in preds/)
+e:\coda\.venv\Scripts\python.exe e:\coda\src\extract_no_stem.py all
+e:\coda\.venv\Scripts\python.exe e:\coda\src\extract_fise_sec_v2.py all
+
+# 2. Train new 1-cm cache6 UNet / UNet-GRU models
+e:\coda\.venv\Scripts\python.exe e:\coda\src\whorl_cnn.py cv  --cache cache6 --rmap --az-rot --arch unet --stretch 0.08 --ema 0.995 --dropout 0.1 --wd 3e-4 --epochs 70 --steps 30 --bs 20 --seeds 3 --tta 0.96,1.0,1.04 --tag unet_rm1
+e:\coda\.venv\Scripts\python.exe e:\coda\src\whorl_cnn.py fit --cache cache6 --rmap --az-rot --arch unet --stretch 0.08 --ema 0.995 --dropout 0.1 --wd 3e-4 --epochs 70 --steps 30 --bs 20 --seeds 3 --tta 0.96,1.0,1.04 --tag unet_rm1
+e:\coda\.venv\Scripts\python.exe e:\coda\src\whorl_cnn.py cv  --cache cache6 --rmap --az-rot --arch unet_gru --stretch 0.08 --ema 0.995 --dropout 0.1 --wd 3e-4 --epochs 65 --steps 30 --bs 20 --seeds 3 --tta 0.96,1.0,1.04 --tag unet_gru_rm1
+e:\coda\.venv\Scripts\python.exe e:\coda\src\whorl_cnn.py fit --cache cache6 --rmap --az-rot --arch unet_gru --stretch 0.08 --ema 0.995 --dropout 0.1 --wd 3e-4 --epochs 65 --steps 30 --bs 20 --seeds 3 --tta 0.96,1.0,1.04 --tag unet_gru_rm1
+
+# 3. Select NO/FI/SE, build v10_pure whorls, build stem_v7, verify & package
+e:\coda\.venv\Scripts\python.exe e:\coda\src\build_no_v10.py
+e:\coda\.venv\Scripts\python.exe e:\coda\src\tls_v10.py
+e:\coda\.venv\Scripts\python.exe e:\coda\src\build_v10.py
+e:\coda\.venv\Scripts\python.exe e:\coda\src\compare_board.py e:\coda\data\ST_WhorlDetection_StemEstimation\train\branch_references.csv v8b_pure v9_pure:gauss4 v10_pure:gauss4
+e:\coda\.venv\Scripts\python.exe e:\coda\src\final_v2.py v10_pure e:\coda\data\ST_WhorlDetection_StemEstimation\train\branch_references.csv v10_pure --no-rule auto --no-filt gauss4
+e:\coda\.venv\Scripts\python.exe e:\coda\src\stem_v7.py v7 v9_pure
+e:\coda\.venv\Scripts\python.exe e:\coda\src\package.py v10_pure v7 sub_v10_pure
+e:\coda\.venv\Scripts\python.exe e:\coda\src\verify_sub.py e:\coda\submissions\sub_v10_pure.zip
+```
