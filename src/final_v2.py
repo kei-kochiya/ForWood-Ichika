@@ -11,11 +11,21 @@ usage: python src/final_v2.py <out_tag> <labels.csv> <tag1> <tag2> ... [--no-rul
 """
 import itertools, json, sys
 import numpy as np, pandas as pd
-from scipy.ndimage import maximum_filter1d
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, uniform_filter1d
 sys.path.insert(0, "src"); import whorl_cnn as W, evalcv as E, score_v2 as S, eval_v2 as V, eval_no as N
 from ensemble import load_grid, src_of
 
 EXT = (0,)
+
+
+def _no_filter(h, kind):
+    if kind == "gauss4":
+        return gaussian_filter1d(h, 4.0)
+    if kind == "mean11":
+        return uniform_filter1d(h, 11)
+    if kind == "mean9":
+        return uniform_filter1d(h, 9)
+    return maximum_filter1d(h, 11)
 
 
 def predict(h, zb, top, thr, dist, ext):
@@ -29,7 +39,13 @@ def predict(h, zb, top, thr, dist, ext):
 
 def main():
     rule = sys.argv[sys.argv.index("--no-rule") + 1] if "--no-rule" in sys.argv else "comb"
-    args = [a for i, a in enumerate(sys.argv[1:], 1) if a != "--no-rule" and sys.argv[i - 1] != "--no-rule"]
+    no_filt = sys.argv[sys.argv.index("--no-filt") + 1] if "--no-filt" in sys.argv else "max11"
+    skip_idx = set()
+    for flag in ("--no-rule", "--no-filt"):
+        if flag in sys.argv:
+            j = sys.argv.index(flag)
+            skip_idx.update((j, j + 1))
+    args = [a for i, a in enumerate(sys.argv[1:], 1) if i not in skip_idx]
     out, labels, tags = args[0], args[1], args[2:]
     refs, g2, fold, oof, top = V.setup(labels, ",".join(tags)); cfg = {"tags": tags, "labels": labels, "per_source": {}}
     for s in ("FI", "SE"):
@@ -41,14 +57,15 @@ def main():
     z0, sp, f = S.fit_comb([(refs[k], top[k]) for k in ks], z0s=np.arange(0.0, 8.01, 0.1), ss=np.arange(0.10, 0.601, 0.01))
     cfg["per_source"]["NO"] = dict(rule="comb", start=round(z0, 2), spacing=round(sp, 2), train_tree_F1=f)
     if rule == "auto":
-        hm = {k: maximum_filter1d(oof[k], 11) for k in ks}
+        hm = {k: _no_filter(oof[k], no_filt) for k in ks}
+        taus = N.TAUS if no_filt == "max11" else tuple(np.round(np.arange(0.12, 0.35, 0.01), 2))
         cand = {("fcomb",) + c: np.mean([S.tree_prf(N.fcomb(hm[k], g2[k]["zb"], c[0], c[1], top[k], c[2]), refs[k])[2] for k in ks])
-                for c in itertools.product(N.Z0S, N.SS, N.TAUS)}
+                for c in itertools.product(N.Z0S, N.SS, taus)}
         cand.update({("peaks", g[0], g[1]): np.mean([S.tree_prf(predict(oof[k], g2[k]["zb"], top[k], g[0], g[1], 0), refs[k])[2] for k in ks])
                      for g in itertools.product(V.THR, V.DIST)})
         b = max(cand, key=cand.get)
         if cand[b] > f:
-            cfg["per_source"]["NO"] = (dict(rule="fcomb", start=round(float(b[1]), 2), spacing=float(b[2]), tau=float(b[3]), train_tree_F1=float(cand[b]))
+            cfg["per_source"]["NO"] = (dict(rule="fcomb", no_filt=no_filt, start=round(float(b[1]), 2), spacing=float(b[2]), tau=float(b[3]), train_tree_F1=float(cand[b]))
                                        if b[0] == "fcomb" else dict(rule="peaks", thr=float(b[1]), dist=int(b[2]), ext=0.0, train_tree_F1=float(cand[b])))
     t2 = load_grid("cache2", "test"); t1 = load_grid("cache", "test")
     heats = [dict(np.load(f"preds/test_heat_{t}.npz")) for t in tags]; rows = []
@@ -58,7 +75,7 @@ def main():
         if c["rule"] == "comb":
             z = S.comb(c["start"], c["spacing"], tp)
         elif c["rule"] == "fcomb":
-            z = N.fcomb(maximum_filter1d(h, 11), zb, c["start"], c["spacing"], tp, c["tau"])
+            z = N.fcomb(_no_filter(h, no_filt), zb, c["start"], c["spacing"], tp, c["tau"])
         else:
             z = predict(h, zb, tp, c["thr"], c["dist"], c["ext"])
         if len(z) == 0:

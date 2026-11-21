@@ -13,26 +13,29 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 TOL = 0.05
+EPS = 1e-9
 
 
 def match(pred, ref, tol=TOL):
     """max-cardinality, then min-total-error one-to-one matching; returns (tp, errors)"""
     if len(pred) == 0 or len(ref) == 0:
         return 0, []
+    t = tol + EPS
     D = np.abs(np.asarray(pred, float)[:, None] - np.asarray(ref, float)[None, :])
-    C = np.where(D <= tol, D, 1e3)
-    r, c = linear_sum_assignment(C); ok = D[r, c] <= tol
+    C = np.where(D <= t, D, 1e3)
+    r, c = linear_sum_assignment(C); ok = D[r, c] <= t
     return int(ok.sum()), list(D[r, c][ok])
 
 
 def tp_count(pred, ref, tol=TOL):
     """maximum number of one-to-one pairs within tol; on a line the two-pointer sweep over sorted heights is optimal
     (same count as match(), which additionally minimises the total error)"""
+    t = tol + EPS
     i = j = tp = 0
     while i < len(pred) and j < len(ref):
-        if pred[i] < ref[j] - tol:
+        if pred[i] < ref[j] - t:
             i += 1
-        elif ref[j] < pred[i] - tol:
+        elif ref[j] < pred[i] - t:
             j += 1
         else:
             tp += 1; i += 1; j += 1
@@ -41,9 +44,10 @@ def tp_count(pred, ref, tol=TOL):
 
 def tree_prf(pred, ref, tol=TOL):
     """precision, recall, F1 of one tree under the new rules (predictions > top label + tol are ignored)"""
+    t = tol + EPS
     ref = np.sort(np.asarray(ref, float)); pred = np.sort(np.asarray(pred, float))
     if len(ref):
-        pred = pred[pred <= ref[-1] + tol]
+        pred = pred[pred <= ref[-1] + t]
     tp = tp_count(pred, ref, tol)
     P = tp / len(pred) if len(pred) else 0.0; R = tp / len(ref) if len(ref) else 0.0
     return P, R, (2 * P * R / (P + R) if P + R > 0 else 0.0)

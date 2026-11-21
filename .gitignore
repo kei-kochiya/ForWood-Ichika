@@ -10,11 +10,14 @@ data/
 cache/
 cache2/
 cache6/
+cache_no/
 preds/
+result.txt
 
-# Keep only the final v5 submission zip tracked if desired
+# Keep verified milestone submission zips tracked
 submissions/*.zip
 !submissions/sub_v5.zip
+!submissions/sub_v9_pure.zip
 
 # OS / editor artifacts
 .DS_Store

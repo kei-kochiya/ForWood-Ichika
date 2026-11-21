@@ -7,19 +7,31 @@ usage: python src/compare_board.py <labels.csv> <base tags> <cand tags> [<cand t
 """
 import itertools, sys
 import numpy as np
-from scipy.ndimage import maximum_filter1d
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, uniform_filter1d
 sys.path.insert(0, "src"); import score_v2 as S, eval_v2 as V, final_v2 as F, eval_no as N
 from ensemble import src_of
 
 
+def _no_filt(h, kind):
+    if kind == "gauss4":
+        return gaussian_filter1d(h, 4.0)
+    if kind == "mean11":
+        return uniform_filter1d(h, 11)
+    if kind == "mean9":
+        return uniform_filter1d(h, 9)
+    return maximum_filter1d(h, 11)
+
+
 def per_tree(labels, spec):
-    refs, g2, fold, heat, top = V.setup(labels, spec); out = {}
+    tag_spec, no_filt = spec.split(":", 1) if ":" in spec else (spec, "max11")
+    refs, g2, fold, heat, top = V.setup(labels, tag_spec); out = {}
     for s in ("FI", "SE", "NO"):
         ks = sorted(k for k in heat if src_of(k) == s and k in refs); fk = np.array([fold[k] for k in ks])
         f1 = lambda fn: np.array([S.tree_prf(fn(k), refs[k])[2] for k in ks])
         if s == "NO":
-            hm = {k: maximum_filter1d(heat[k], 11) for k in ks}
-            cset = list(itertools.product(N.Z0S, N.SS, N.TAUS))
+            hm = {k: _no_filt(heat[k], no_filt) for k in ks}
+            taus = N.TAUS if no_filt == "max11" else (0.0,) + tuple(np.round(np.arange(0.12, 0.35, 0.01), 2))
+            cset = list(itertools.product(N.Z0S, N.SS, taus))
             ctab = np.array([f1(lambda k, c=c: N.fcomb(hm[k], g2[k]["zb"], c[0], c[1], top[k], c[2])) for c in cset])
             plain = np.array([c[2] == 0 for c in cset])
             comb, _ = V.nested_pick(np.where(plain[:, None], ctab, -1), fk)
