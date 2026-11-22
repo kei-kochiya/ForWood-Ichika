@@ -9,13 +9,14 @@
 
 ## 1. Competition & Submission Status
 
-* **Live `#1` Submission on Codabench (`ID 1063426`, `NOMaximizer` = `submissions/sub_v10_pure.zip`, 100% pure FOR-wood weights):**
-  * **#1 Board Skill:** **`0.465`** (`+0.007` ahead of `#2` `0.458`, up from `v9_pure` `ID 1062991` `0.464`)
-  * **Skill FI:** **`0.717`** (`#1`) | **Skill NO:** **`0.106`** (`#1`, `+0.003` over `v9_pure` `0.103`) | **Skill SE:** **`0.573`** (`#1`)
-  * **Precision / Recall:** **`0.761` / `0.822`** (`#1`) | **Whorl MAE:** `0.016` (tied `#1`) | **Stem RMSE:** **`0.014`** (current board best Stem RMSE is `0.011`).
-* **New Verified Upgrade Ready to Submit (`submissions/sub_v11_pure.zip`, `93,384` bytes, 100% pure FOR-wood weights):**
-  * **Passed `src/verify_sub.py` + full integrity checks:** `2,828` whorls (`FI 1456 [minZ=1.4294], SE 671 [minZ=0.3505], NO 701 [minZ=1.4000]`) and `15,284` `stem_v8` rows (`64/64` trees, `0` NaNs, `max_stem_step_inc = 0.000000`, `0/64` test `.laz` points outside `[Z.min(), Z.max()]`).
-  * Strictly improves **BOTH** **Stem Profile (`stem_v8`)** on `FI` + `SE` + `rmse_testmix` across dual CV (`5-fold` AND `LOPO/LOSO`) **AND** **Whorl Detection (`v11_pure`)** on `FI` (`+0.0184` `5f` / `+0.0192` `6-plot LOPO`) + `SE` (`+0.0118` `5f` / `+0.0100` `5-site LOSO`), raising `compare_board.py` board skill from `+0.4945 -> +0.5046` (`d = +0.0100 [95% boot +0.0029, +0.0174]`).
+* **Live `#1` Submission on Codabench (`ID 1064074`, `SEMaximizer` = `submissions/sub_v11_pure.zip`, `2026-11-22 17:57`, 100% pure FOR-wood weights):**
+  * **#1 Board Skill:** **`0.469`** (`+0.004` over previous `#1` `v10_pure` `0.465`; **`+0.011`** ahead of `#2` competitor `0.458`)
+  * **Skill FI:** **`0.720`** (`#1`, `+0.003` over `v10_pure` `0.717`) | **Skill NO:** **`0.106`** (held `#1`, `+0.010` over `#2` `0.096`) | **Skill SE:** **`0.581`** (`#1`, **`+0.008`** over `v10_pure` `0.573`)
+  * **Precision / Recall:** `0.760` / **`0.826`** (`+0.004` recall over `0.822`) | **Whorl MAE:** `0.016` (tied `#1`) | **Stem RMSE:** **`0.014`** (unchanged live vs `v4`–`v7`; current board best Stem RMSE is `0.011`).
+* **Previous `#1` (`ID 1063426`, `NOMaximizer` = `submissions/sub_v10_pure.zip`):** `0.465` (`FI 0.717 | NO 0.106 | SE 0.573 | P 0.761 | R 0.822 | MAE 0.016 | RMSE 0.014`).
+* **`submissions/sub_v11_pure.zip` Verification Summary (`93,384` bytes):**
+  * Passed `src/verify_sub.py` + full integrity checks: `2,828` whorls (`FI 1456 [minZ=1.4294], SE 671 [minZ=0.3505], NO 701 [minZ=1.4000]`) and `15,284` `stem_v8` rows (`64/64` trees, `0` NaNs, `max_stem_step_inc = 0.000000`, `0/64` test `.laz` points outside `[Z.min(), Z.max()]`).
+  * Strictly improved `compare_board.py` board skill `+0.4945 -> +0.5046` (`d = +0.0100 [95% boot +0.0029, +0.0174]`) and dual-CV (`5-fold` + `LOPO/LOSO`) `FI`/`SE` whorls and `FI`/`SE`/`rmse_testmix` stem RMSE.
 
 ---
 
@@ -83,3 +84,10 @@ e:\coda\.venv\Scripts\python.exe e:\coda\src\stem_v8.py v8 v10_pure
 e:\coda\.venv\Scripts\python.exe e:\coda\src\package.py v11_pure v8 sub_v11_pure
 e:\coda\.venv\Scripts\python.exe e:\coda\src\verify_sub.py e:\coda\submissions\sub_v11_pure.zip
 ```
+
+---
+
+## 4. Next Opportunities (`v12`)
+
+* **Diagnose & Close `RMSE (Stem) = 0.014` -> `0.011`:** Live `RMSE (Stem)` remained `0.014` across `v4`–`v8` despite `FI`/`SE` dual-CV drops (`FI 0.0095 -> 0.0086`, `SE 0.0056 -> 0.0055`) and full `Z` coverage (`0/64` outside `.laz`). Prioritize diagnosing `NO` stem accuracy (unchanged in `v8`) and unseen-plot `FI` harvester/bark diameter offset on test plots.
+* **Scale `MV2DNet` + Multi-View Geometry:** `mv2d_tls1` (`4` projection angles, `48` bins) drove live `SE` (`0.573 -> 0.581`) and `FI` (`0.717 -> 0.720`). Next candidates: finer `8`-angle projections / radial-azim slice representations, `NO`-specific Stage-2 candidate features from `mv2d_no1`, and multi-seed ensembling.
