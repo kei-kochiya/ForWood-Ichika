@@ -45,9 +45,9 @@ def source_match(tid: str, spec: str) -> bool:
     return s.lower() == spec.lower()
 
 
-def load_mv2d_v2(split: str, sources: str, refs=None):
+def load_mv2d_v2(split: str, sources: str, refs=None, cache_dir: str = "cache_mv2d_v2"):
     trees = {}
-    for p in sorted((ROOT / "cache_mv2d_v2" / split).glob("*.npz")):
+    for p in sorted((ROOT / cache_dir / split).glob("*.npz")):
         tid = p.stem
         if not source_match(tid, sources):
             continue
@@ -377,6 +377,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--width", type=int, default=56)
     ap.add_argument("--tag", default="mv2d_tls2")
+    ap.add_argument("--cache", default="cache_mv2d_v2")
     ap.add_argument("--labels", default=str(DATA / "train/branch_references.csv"))
     a = ap.parse_args()
 
@@ -387,7 +388,7 @@ def main():
     refs = {k: g.Z.values for k, g in b.groupby("TreeID")}
     src_map = dict(zip(b.TreeID, b.source))
 
-    trees = load_mv2d_v2("train", a.sources, refs=refs)
+    trees = load_mv2d_v2("train", a.sources, refs=refs, cache_dir=a.cache)
     ids = sorted(trees)
     mu, sd = compute_norm_stats(trees, ids)
     print(f"MV2Dv2 [{a.mode}] sources={a.sources} split={a.split} n={len(ids)} C={len(mu)} dev={dev} tag={a.tag}", flush=True)
@@ -442,7 +443,7 @@ def main():
             per_best[s_nm] = f"F1={sb[0]['F1']:.4f}(t={sb[1]},d={sb[2]})"
         print(f"OOF {a.tag}: all F1={r['F1']:.4f} (thr={thr},dist={dist}) | by_src={ {k: round(v['F1'],4) for k, v in bys.items()} } | per_src={per_best}", flush=True)
     else:
-        test = load_mv2d_v2("test", a.sources)
+        test = load_mv2d_v2("test", a.sources, cache_dir=a.cache)
         gdata_tr = prepare_gpu_mv2d(trees, ids, mu, sd, dev)
         ps_pk = {i: np.zeros(len(test[i]["zb"]), dtype=np.float64) for i in test}
         ps_ht = {i: np.zeros(len(test[i]["zb"]), dtype=np.float64) for i in test}
