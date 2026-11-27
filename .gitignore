@@ -14,6 +14,8 @@ cache6_rc/
 cache_mv2d/
 cache_mv2d_v2/
 cache_mv2d_geo/
+cache_cyl3d/
+cache_mv2d_v3/
 cache_no/
 preds/
 results/
@@ -27,6 +29,7 @@ submissions/*.zip
 !submissions/sub_v11_pure.zip
 !submissions/sub_v12_pure.zip
 !submissions/sub_v13_pure.zip
+!submissions/sub_v14_pure.zip
 
 # OS / editor artifacts
 .DS_Store
