@@ -31,6 +31,7 @@ submissions/*.zip
 !submissions/sub_v13_pure.zip
 !submissions/sub_v14_pure.zip
 !submissions/sub_v15_pure.zip
+!submissions/sub_v16_pure.zip
 
 # OS / editor artifacts
 .DS_Store

@@ -93,14 +93,17 @@ def _start(P, rng, hint=None):
     return best
 
 
-def candidate_hints(P, k=3):
-    """Start hints: low-point XY median, treetop XY median, and the densest XY cells of the 0.5-2.5 m slab."""
+def candidate_hints(P, k=4):
+    """Start hints: low-point XY median, treetop XY median, bbox center + near-center peak, and densest XY cells of 0.5-2.5 m."""
     zmin = np.percentile(P[:, 2], 0.5); H = np.percentile(P[:, 2], 99.95)
+    bx = 0.5 * float(P[:, 0].min() + P[:, 0].max())
+    by = 0.5 * float(P[:, 1].min() + P[:, 1].max())
     low = P[(P[:, 2] > zmin + 0.3) & (P[:, 2] < zmin + 1.8), :2]
     hints = []
     if len(low) >= 10: hints.append(np.median(low, 0))
     top = P[P[:, 2] > H - 1.0, :2]
     if len(top) >= 5: hints.append(np.median(top, 0))
+    hints.append(np.array([bx, by], dtype=np.float64))
     sl = P[(P[:, 2] > zmin + 0.5) & (P[:, 2] < zmin + 2.5), :2]
     if len(sl) >= 50:
         lo = sl.min(0); idx = ((sl - lo) / 0.1).astype(int); nx, ny = idx.max(0) + 1
@@ -108,8 +111,15 @@ def candidate_hints(P, k=3):
         from scipy.ndimage import maximum_filter, uniform_filter
         Hs = uniform_filter(Hh, 3); pk = (Hs == maximum_filter(Hs, 7)) & (Hs > 0)
         cand = np.argwhere(pk); vals = Hs[pk]
-        for j in np.argsort(-vals)[:k]:
-            hints.append(lo + (cand[j] + 0.5) * 0.1)
+        if len(cand):
+            cxy = lo + (cand + 0.5) * 0.1
+            near_ctr = np.hypot(cxy[:, 0] - bx, cxy[:, 1] - by) <= 1.2
+            if near_ctr.any():
+                ni = np.flatnonzero(near_ctr)
+                j_ctr = int(ni[np.argmax(vals[near_ctr])])
+                hints.append(cxy[j_ctr])
+            for j in np.argsort(-vals)[:k]:
+                hints.append(cxy[j])
     out = []
     for h in hints:
         if all(np.hypot(*(h - o)) > 0.25 for o in out): out.append(h)
@@ -117,12 +127,35 @@ def candidate_hints(P, k=3):
 
 
 def fit_stem_multi(P, seed=0):
-    """Run fit_stem from each candidate hint; keep the stem with the most reliable 5-cm circle fits."""
-    best, best_s = None, -1
-    for h in candidate_hints(P):
+    """Run fit_stem from each candidate hint; prefer dense trunks well-centered and reaching the tree top."""
+    zmin = float(np.percentile(P[:, 2], 0.5))
+    H = float(np.percentile(P[:, 2], 99.95))
+    bx = 0.5 * float(P[:, 0].min() + P[:, 0].max())
+    by = 0.5 * float(P[:, 1].min() + P[:, 1].max())
+    top_pts = P[P[:, 2] > H - 1.5, :2]
+    top_xy = np.median(top_pts, axis=0) if len(top_pts) >= 5 else np.array([bx, by], dtype=np.float64)
+
+    best, best_s = None, -1.0
+    for h in candidate_hints(P, k=4):
         st = fit_stem(P, seed=seed, hint=h)
-        sc = int(st["reliable"].sum()) if "reliable" in st else 0
-        if sc > best_s: best, best_s = st, sc
+        rel = st.get("reliable", np.zeros(0, dtype=bool))
+        n_rel = int(rel.sum())
+        if n_rel <= 0:
+            sc = 0.0
+        else:
+            sz = st["z"]
+            m_lo = rel & (sz >= zmin + 0.5) & (sz <= zmin + 5.0)
+            sx0 = float(np.median(st["x"][m_lo])) if m_lo.any() else float(np.median(st["x"][rel]))
+            sy0 = float(np.median(st["y"][m_lo])) if m_lo.any() else float(np.median(st["y"][rel]))
+            d_ctr = float(np.hypot(sx0 - bx, sy0 - by))
+            d_top = float(np.hypot(sx0 - float(top_xy[0]), sy0 - float(top_xy[1])))
+            col = P[np.hypot(P[:, 0] - sx0, P[:, 1] - sy0) < 1.0, 2]
+            z_col_max = float(np.percentile(col, 99.5)) if len(col) >= 20 else float(sz[rel].max())
+            top_reach = float(np.clip((z_col_max - (H - 3.0)) / 3.0, 0.2, 1.0))
+            ctr_wt = 1.0 / (1.0 + (max(0.0, d_ctr - 1.0) / 1.0) ** 2)
+            sc = float(n_rel) * top_reach * ctr_wt / (1.0 + 0.15 * d_top)
+        if sc > best_s:
+            best, best_s = st, sc
     return best if best is not None else fit_stem(P, seed=seed)
 
 
