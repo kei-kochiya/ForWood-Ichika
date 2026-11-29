@@ -9,11 +9,11 @@ End-to-end 1D/2D/3D cylindrical, multi-view, and point-patch neural/tabular ense
 | `v4_clean` | `sub_v4_pipe.zip` | `0.442` | — | — | — | — | — | — | `0.014` |
 | `v9_pure` | `ID 1062991` (`NOMaximizer`) | `0.464` | `0.717` | `0.103` | `0.573` | `0.760` | `0.824` | `0.016` | `0.014` |
 | `v10_pure` | `ID 1063426` ([sub_v10_pure.zip](submissions/sub_v10_pure.zip)) | `0.465` | `0.717` | **`0.106`** | `0.573` | `0.761` | `0.822` | `0.016` | `0.014` |
-| `v11_pure` | `ID 1064074` ([sub_v11_pure.zip](submissions/sub_v11_pure.zip)) | `0.469` (`#3`) | `0.720` | **`0.106`** | `0.581` | `0.760` | `0.826` | `0.016` | `0.014` |
+| `v11_pure` | `ID 1064074` ([sub_v11_pure.zip](submissions/sub_v11_pure.zip)) | `0.469` | `0.720` | **`0.106`** | `0.581` | `0.760` | `0.826` | `0.016` | `0.014` |
 | `v12_pure` | `ID 1066069` ([sub_v12_pure.zip](submissions/sub_v12_pure.zip)) | `0.467` | `0.719` | **`0.106`** | `0.576` | `0.757` | `0.828` | `0.016` | `0.014` |
 | `v13_pure` | `ID 1066153` ([sub_v13_pure.zip](submissions/sub_v13_pure.zip)) | `0.465` | `0.709` | **`0.106`** | `0.581` | `0.751` | `0.827` | `0.016` | `0.014` |
-| **`v14_pure`** | **`ID 1071990` ([sub_v14_pure.zip](submissions/sub_v14_pure.zip))** | **`0.473`** (`#2`) | **`0.724`** | **`0.106`** | **`0.589`** | **`0.761`** | **`0.830`** | **`0.016`** | `0.014` |
-| **`v15_pure`** *(ready)* | [sub_v15_pure.zip](submissions/sub_v15_pure.zip) | *pending upload* | *FI +0.0031 Dual-CV* | *held `0.106`* | *SE +0.0041 5f / +0.0007 grp* | *FI 0.855 / SE 0.780* | *FI 0.846 / SE 0.896* | — | *`stem_v12` (`c5`+`nn4`+tip)* |
+| **`v14_pure`** | **`ID 1071990` ([sub_v14_pure.zip](submissions/sub_v14_pure.zip))** | **`0.473`** (`#3`) | **`0.724`** | **`0.106`** | **`0.589`** | **`0.761`** | **`0.830`** | **`0.016`** | `0.014` |
+| **`v15_pure`** | **`ID 1074260` ([sub_v15_pure.zip](submissions/sub_v15_pure.zip))** | **`0.474`** (`#1`) | `0.723` | **`0.106`** | **`0.594`** | **`0.761`** | **`0.831`** | **`0.016`** | `0.014` |
 
 ## Verified Dual-CV Performance (`5-Fold Tree-CV` & `Unseen-Group LOPO/LOSO`)
 

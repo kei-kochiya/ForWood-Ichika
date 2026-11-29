@@ -9,7 +9,7 @@
 
 ## 1. Competition & Submission Status
 
-* **New Candidate Submission Verified ([submissions/sub_v15_pure.zip](submissions/sub_v15_pure.zip), `96,151` bytes, 100% pure FOR-wood weights & 0% `.laz` intensity in new modules):**
+* **Current #1 Live Leaderboard Submission (`ID 1074260`, `Skill 0.474`, [submissions/sub_v15_pure.zip](submissions/sub_v15_pure.zip), `96,151` bytes, 100% pure FOR-wood weights & 0% `.laz` intensity in new modules):**
   * **Dual-CV Whorls (`src/eval_v15_board.py`, inclusive `5 cm` continuous `0.001 m` Z):**
     * **`5f`:** **`Board +0.5142 | FI +0.7496 (P 0.855, R 0.846) | SE +0.6427 (P 0.780, R 0.896) | NO +0.1502`** — 2000-rep paired bootstrap vs `v14_pure` (`+0.5118`): **`d = +0.0024 [-0.0001, +0.0055], P(>0)=0.961`** (`FI` **`+0.0031 [+0.0006, +0.0057], P=0.993`**, `SE` **`+0.0041 [-0.0029, +0.0134], P=0.823`**); vs `v11_pure` (`+0.4945`): **`d = +0.0199 [+0.0081, +0.0346], P=1.000`**.
     * **`grp` (`FI` LOPO / `SE` LOSO / `NO` 16-plot LOPO):** **`Board +0.5143 | FI +0.7497 (P 0.856, R 0.845) | SE +0.6422 (P 0.781, R 0.902) | NO +0.1509`** — vs `v14_pure` (`+0.5131`): **`d = +0.0012 [-0.0007, +0.0034], P=0.879`** (`FI` **`+0.0029 [+0.0002, +0.0056], P=0.984`**); vs `v11_pure` (`+0.4924`): **`d = +0.0222 [+0.0101, +0.0379], P=1.000`**.
@@ -19,11 +19,10 @@
     * Alignment drift vs `cyl4 env_c` (`z <= H`): `FI +0.00005 m` (`+0.05 mm`), `SE -0.00181 m` (`-1.81 mm`), with `0.5 m` linear tip taper `D(H) -> 0.005 m` above `H`.
   * **`submissions/sub_v15_pure.zip` Verification Summary (`96,151` bytes):**
     * Passed `src/verify_sub.py` and full `64/64` test `.laz` bounds, monotonicity, positive diameter & zero-NaN checks: `2,864` whorls (`FI 1438, SE 725, NO 701`) and `16,557` `stem_v12` rows across `64/64` test trees.
-* **Live Leaderboard Snapshot (as of 2026-11-28):**
-  * **#1 (`mjhossain`, `ID 1071258`, `ForestProfile`):** Skill **`0.473`** (`FI 0.715 | NO 0.088 | SE 0.616 | P 0.757 | R 0.829 | MAE 0.016 | Stem RMSE 0.012`).
-  * **#2 (`ichika_hoshino`, `ID 1071990`, `SEMaximizer` = `submissions/sub_v14_pure.zip`):** Skill **`0.473`** (`FI 0.724 | NO 0.106 | SE 0.589 | P 0.761 | R 0.830 | MAE 0.016 | Stem RMSE 0.014`).
-  * **#3 (`ichika_hoshino`, `ID 1064074`, `SEMaximizer` = `submissions/sub_v11_pure.zip`):** Skill **`0.469`** (`FI 0.720 | NO 0.106 | SE 0.581 | P 0.760 | R 0.826 | MAE 0.016 | Stem RMSE 0.014`).
-  * **#4 (`kazim_raza`, `ID 1071116`, `WoodSet3D`):** Skill **`0.463`** (`FI 0.754 | NO 0.084 | SE 0.552 | P 0.766 | R 0.858 | MAE 0.016 | Stem RMSE 0.012`).
+* **Live Leaderboard Snapshot (as of 2026-11-29):**
+  * **#1 (`ichika_hoshino`, `ID 1074260`, `SEMaximizer` = `submissions/sub_v15_pure.zip`):** Skill **`0.474`** (`FI 0.723 | NO 0.106 | SE 0.594 | P 0.761 | R 0.831 | MAE 0.016 | Stem RMSE 0.014`).
+  * **#2 (`mjhossain`, `ID 1072586`, `Forest_Profile_4`):** Skill **`0.474`** (`FI 0.716 | NO 0.090 | SE 0.616 | P 0.757 | R 0.830 | MAE 0.016 | Stem RMSE 0.012`).
+  * **#3 (`ichika_hoshino`, `ID 1071990`, `SEMaximizer` = `submissions/sub_v14_pure.zip`):** Skill **`0.473`** (`FI 0.724 | NO 0.106 | SE 0.589 | P 0.761 | R 0.830 | MAE 0.016 | Stem RMSE 0.014`).
 
 ---
 
@@ -71,3 +70,22 @@
 .\.venv\Scripts\python.exe src\eval_v15_board.py
 .\.venv\Scripts\python.exe src\verify_sub.py submissions\sub_v15_pure.zip
 ```
+
+---
+
+## 4. Verified Root Causes for `v16`
+
+1. **FI Wrong-Trunk Centerline Lock (`Tree 226` only out of `176` FI trees):**
+   * `226.laz` (`X=[0..6]`, `Y=[0..6]`) contains a target trunk centered near the bbox center `(2.915, 3.046)` (`H=27.97 m`, `290,173` pts within `0.8 m` in `Z=1..5 m`, `n=17,903` at `Z=1.2..1.4 m`) and a neighbor trunk at the left edge `(0.353, 1.963)` (`H=26.19 m`, `240,443` pts within `0.5 m` in `Z=1..5 m`).
+   * `stem_cyl_v4` locked onto `(0.36, 1.80)` (`2.9 m` from bbox center `(3.0, 3.0)`), causing `226` to score `F1=0.3438` (`TP=11, FP=23, FN=19`, `MAE=21.9 mm`) on whorls and producing the largest FI DBH outlier (`0.37 m` vs `~0.33 m` GT). Zero FI train trees (`0/131`) had this lock (`>1.5 m` from bbox center with dense trunk at center).
+   * **Fix:** Bias centerline initialization toward proximity to the bbox center `(bx, by)` when multiple trunks compete.
+
+2. **SE Upper-Crown Hard Shutoff (`west_008`, `edge_006`):**
+   * `src/score_v2.py` (`tree_prf`) and Codabench ignore predicted whorls above `ref[-1] + tol`, yet neural models (`src/whorl_mv2d_v4.py` `L74/L111` `valid = (u <= lens_f - 1)`, plus `v5`, `mv2d_tls3`, `cyl3d`) train with `y_tgt = 0` above `max_gt_z` (median `0.833 H` on `SE` train, `0.794 H` on `FI` train), while `src/tls_v14.py` feeds `zr = z/H` into Stage-2 LR and drops peaks below threshold (`encode_df` outputs exact `0.000` on `west_008` at `17.1..18.6 m` and `edge_006` at `9.2..9.7 m`).
+   * Consequently, `west_008` (`H=19.07 m`, `F1=0.8029`, `FN=10`) misses `6/10` FN whorls at `16.2..17.9 m` (`0.85..0.94 H`) despite `7,250` points in the top `2 m`.
+   * **Fix:** Mask training loss to `z <= max_gt_z + 0.15 m` (ignore the unannotated upper zone instead of penalizing it as negative) and remove/cap `zr` upper shutoff in Stage-2 reranking.
+
+3. **Stem Positive Bias at `15–30 m` (`RMSE 0.014 -> 0.012`):**
+   * Comparing `results/v15_visual_3.png` vs `results/v14_visual_3.png` confirms `FI` bar RMSE improved (`~0.00815 -> ~0.00775 m`) and `SE` improved (`~0.00205 -> ~0.00192 m`), while `Diameter Error Vs Height` still shows systematic positive bias: `+1..3 mm` (`1–12 m`), peaking at `+4..6 mm` bias / `0.020 m` RMSE (`15–18 m`), and `+5..14 mm` (`24–31 m`, tall `NO` trees).
+   * Comparing `preds/stem_v12.csv` against raw `cyl4 env_c` on test trees shows `v12 - env4` jumps to **`+6.6 mm` (`FI`) and `+9.6 mm` (`SE`) at `Z[15,20)`**, and **`+11.8 mm` (`FI`) / `+12.8 mm` (`SE`) at `Z[20,25)`**. Additive meter-space residuals (`D_gt - env_c`, `D_gt - tap_cyl`, `D_gt - d0`) learned on thicker train trees (`SE` train `Z[15,20)` mean `D=0.1404` vs test `0.0825`; `NO` train `Z[1,5)` `D=0.2801` vs test `0.2487`) add a positive offset onto thinner test stems.
+   * **Fix:** Switch upper-crown / `NO` residuals to scale-invariant fractional/log ratios (`log(D / D_base)` or `(D - env) / max(env, 0.05)`), calibrate upper-stem bark/caliper bias, and fix `226`'s trunk lock.
