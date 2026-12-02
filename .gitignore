@@ -26,19 +26,9 @@ preds/
 results/
 result.txt
 
-# Keep verified milestone submission zips tracked
+# Ignore local submission archives
+submissions/
 submissions/*.zip
-!submissions/sub_v5.zip
-!submissions/sub_v9_pure.zip
-!submissions/sub_v10_pure.zip
-!submissions/sub_v11_pure.zip
-!submissions/sub_v12_pure.zip
-!submissions/sub_v13_pure.zip
-!submissions/sub_v14_pure.zip
-!submissions/sub_v15_pure.zip
-!submissions/sub_v16_pure.zip
-!submissions/sub_v17_pure.zip
-!submissions/sub_v18_pure.zip
 
 # OS / editor artifacts
 .DS_Store
