@@ -2,7 +2,7 @@
 
 End-to-end 1D/2D/3D cylindrical, multi-view, branch-ray attachment, and geodesic point-set neural/tabular ensemble for whorl detection and physics-guided stem taper estimation from terrestrial/UAV tree point clouds (`.laz`), 100% pure FOR-wood weights and intensity-free across all new components.
 
-## Live Codabench Leaderboard & Candidate `v18_pure`
+## Live Codabench Leaderboard (`v18_pure` — `#1` Overall)
 
 | Version | Submission | Board Skill | Skill FI | Skill NO | Skill SE | Precision | Recall | MAE | Stem RMSE |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -11,10 +11,10 @@ End-to-end 1D/2D/3D cylindrical, multi-view, branch-ray attachment, and geodesic
 | `v11_pure` | `ID 1064074` (`sub_v11_pure.zip`) | `0.469` | `0.720` | **`0.106`** | `0.581` | `0.760` | `0.826` | `0.016` | `0.014` |
 | `v14_pure` | `ID 1071990` (`sub_v14_pure.zip`) | `0.473` (`#3`) | `0.724` | **`0.106`** | `0.589` | `0.761` | `0.830` | `0.016` | `0.014` |
 | `v15_pure` | `ID 1074260` (`sub_v15_pure.zip`) | `0.474` (`#1`) | `0.723` | **`0.106`** | `0.594` | `0.761` | `0.831` | `0.016` | `0.014` |
-| `v16_pure` | `ID 1074946` (`sub_v16_pure.zip`) | `0.489` (`#2`) | `0.744` | **`0.106`** | **`0.618`** | `0.776` | **`0.836`** | **`0.016`** | **`0.011`** |
-| `v17_pure` | `ID 1075467` (`sub_v17_pure.zip`) | `0.489` (`#1`) | **`0.746`** | **`0.106`** | `0.617` | **`0.779`** | `0.835` | **`0.016`** | **`0.011`** |
-| `v17_ext` | *Local ext (`v17 FI + v16 SE + NO`)* | **`0.490`** | — | — | — | — | — | — | — |
-| **`v18_pure`** | ***Ready*** (`sub_v18_pure.zip`) | *Dual-CV `5f +0.5225 / grp +0.5228` (`grp +0.0024` vs `v17_pure`, `P=0.987`)* | — | — | — | — | — | — | — |
+| `v16_pure` | `ID 1074946` (`sub_v16_pure.zip`) | `0.489` | `0.744` | **`0.106`** | `0.618` | `0.776` | `0.836` | **`0.016`** | **`0.011`** |
+| `v17_pure` | `ID 1075467` (`sub_v17_pure.zip`) | `0.489` | `0.746` | **`0.106`** | `0.617` | `0.779` | `0.835` | **`0.016`** | **`0.011`** |
+| `v17_ext` (`#2`) | `ID 1075486` (`FiMaximizer`, `sub_v17_ext.zip`) | `0.490` | `0.746` | **`0.106`** | `0.618` | `0.778` | `0.836` | **`0.016`** | **`0.011`** |
+| **`v18_pure` (`#1`)** | **`ID 1079770` (`IDEKA`, `sub_v18_pure.zip`)** | **`0.493`** | **`0.755`** | **`0.106`** | **`0.619`** | **`0.781`** | **`0.842`** | **`0.016`** | **`0.011`** |
 
 ## Verified Dual-CV Performance (`5-Fold Tree-CV` & `Unseen-Group LOPO/LOSO`)
 
