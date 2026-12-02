@@ -19,6 +19,9 @@ cache_mv2d_v3/
 cache_attach3d/
 cache_mv2d_v4/
 cache_no/
+cache_pset_v18/
+cache_cyl_v18/
+cache_mv_v18/
 preds/
 results/
 result.txt
@@ -35,6 +38,7 @@ submissions/*.zip
 !submissions/sub_v15_pure.zip
 !submissions/sub_v16_pure.zip
 !submissions/sub_v17_pure.zip
+!submissions/sub_v18_pure.zip
 
 # OS / editor artifacts
 .DS_Store
