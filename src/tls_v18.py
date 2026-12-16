@@ -36,13 +36,10 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "ST_WhorlDetection_StemEstimation"
 sys.path.insert(0, str(ROOT / "src"))
-import eval_v2 as V
-import evalcv as E
-import patch_refiner as PR
-import prep_patches as PP
-import score_v2 as S
-import tls_v17 as T17
-from ensemble import src_of
+from core import E, S, V, src_of
+from tls_patches import PP
+from tls_refiner import PR
+from tls_v16_v17 import T17
 
 LABELS = str(DATA / "train" / "branch_references.csv")
 FI_PLOTS = (1, 2, 3, 4, 6, 7)
@@ -285,7 +282,8 @@ def main():
         zb_te[k] = c6["zb"].astype(np.float64)
         H_te[k] = float(c6["H"])
 
-    shifted_info = json.loads((ROOT / "preds" / "v16_shifted_ids.json").read_text())
+    _sh_p = ROOT / "preds" / "v16_shifted_ids.json"
+    shifted_info = json.loads(_sh_p.read_text()) if _sh_p.exists() else {"shifted": []}
     shifted_te = {item["tid"] for item in shifted_info["shifted"] if item["split"] == "test"}
     print(f"Shifted test IDs routed strictly to Track A (tm_only): {sorted(shifted_te)}", flush=True)
 
@@ -864,7 +862,9 @@ def main():
             _site_audit_se(se_ks, ev_se16["f1_5f"], ev_se17["f1_5f"], ef5, ev_se16["f1_grp"], ev_se17["f1_grp"], efg)
 
         pd.DataFrame(rows, columns=["TreeID", "Z", "whorl_number"]).to_csv(ROOT / "preds" / f"whorls_{src.lower()}_v18.csv", index=False)
-        np.savez_compressed(ROOT / "preds" / f"oof_{src.lower()}_v18.npz", **{k: h5[k].astype(np.float32) for k in ks_s})
+        out_p = ROOT / "preds" / f"oof_{src.lower()}_v18.npz"
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(out_p, **{k: h5[k].astype(np.float32) for k in ks_s})
         np.savez_compressed(ROOT / "preds" / f"oof_{src.lower()}_v18_grp.npz", **{k: hg[k].astype(np.float32) for k in ks_s})
         np.savez_compressed(ROOT / "preds" / f"test_heat_{src.lower()}_v18.npz", **{k: te_heat_out[k].astype(np.float32) for k in te_ids_s})
         np.savez_compressed(ROOT / "preds" / f"oof_eval_{src.lower()}_v18.npz", **eval_payload)
@@ -879,4 +879,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if "-h" in sys.argv or "--help" in sys.argv:
+        print(__doc__)
+        raise SystemExit(0)
     main()

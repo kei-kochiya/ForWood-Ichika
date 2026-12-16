@@ -38,8 +38,8 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import prep_mv2d as PM
-import stem_diam as SD
+from prep_mv_cyl import PM1 as PM
+from stem_extract import SD
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "ST_WhorlDetection_StemEstimation"
@@ -681,6 +681,7 @@ def extract_split(split: str):
                 )
 
     out_p = ROOT / "preds" / f"geo_prof_v18_{split}.npz"
+    out_p.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out_p, **prof)
     sz_pset = sum(f.stat().st_size for f in (ROOT / "cache_pset_v18" / split).glob("*.npz")) / 1e6
     sz_cyl = sum(f.stat().st_size for f in (ROOT / "cache_cyl_v18" / split).glob("*.npz")) / 1e6
@@ -706,4 +707,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if "-h" in sys.argv or "--help" in sys.argv:
+        print(__doc__)
+        raise SystemExit(0)
     main()

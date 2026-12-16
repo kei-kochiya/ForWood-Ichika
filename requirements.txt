@@ -1,8 +1,11 @@
-numpy
-pandas
-scipy
-scikit-learn
-lightgbm
-torch
-laspy
-lazrs
+# Core dependencies for FOR-wood v18_pure + stem_v15 (verified on Python 3.13.13)
+# For GPU training with CUDA 12.8, install PyTorch first with:
+#   uv pip install torch --index-url https://download.pytorch.org/whl/cu128
+numpy>=2.0
+pandas>=2.2
+scipy>=1.14
+scikit-learn>=1.6
+lightgbm>=4.5
+torch>=2.6
+laspy>=2.5
+lazrs>=0.8
