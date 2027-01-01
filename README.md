@@ -1,22 +1,22 @@
-# FOR-wood Whorl Detection & Stem Profile Estimation (`v18_pure`)
+# ForWood-Ichika — FOR-wood Whorl Detection & Stem Profile Estimation (`v18_pure` / `IDEKA`)
 
 End-to-end 1D/2D/3D cylindrical, multi-view, branch-ray attachment, and geodesic point-set neural/tabular ensemble for whorl detection and physics-guided stem taper estimation from terrestrial/UAV tree point clouds (`.laz`). Trained strictly on FOR-wood data (zero external/pretrained checkpoints, zero container runtime dependencies, and 0% `.laz` intensity access across all `v16`–`v18` modules).
 
 The codebase is consolidated into `26` self-contained modules under [`src/`](src/) (`<= 1,656` lines each) orchestrated by [`src/rebuild.py`](src/rebuild.py).
 
-## Live Codabench Leaderboard (`v18_pure` — `#1` Overall)
+## Codabench Benchmark Results (`IDEKA` — Final Rank `#8`, `#1` at Submission on 2026-12-02)
 
 | Version | Submission | Board Skill | Skill FI | Skill NO | Skill SE | Precision | Recall | MAE | Stem RMSE |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `v4_clean` | `sub_v4_pipe.zip` | `0.442` | — | — | — | — | — | — | `0.014` |
 | `v10_pure` | `ID 1063426` (`sub_v10_pure.zip`) | `0.465` | `0.717` | **`0.106`** | `0.573` | `0.761` | `0.822` | `0.016` | `0.014` |
 | `v11_pure` | `ID 1064074` (`sub_v11_pure.zip`) | `0.469` | `0.720` | **`0.106`** | `0.581` | `0.760` | `0.826` | `0.016` | `0.014` |
-| `v14_pure` | `ID 1071990` (`sub_v14_pure.zip`) | `0.473` (`#3`) | `0.724` | **`0.106`** | `0.589` | `0.761` | `0.830` | `0.016` | `0.014` |
-| `v15_pure` | `ID 1074260` (`sub_v15_pure.zip`) | `0.474` (`#1`) | `0.723` | **`0.106`** | `0.594` | `0.761` | `0.831` | `0.016` | `0.014` |
+| `v14_pure` | `ID 1071990` (`sub_v14_pure.zip`) | `0.473` | `0.724` | **`0.106`** | `0.589` | `0.761` | `0.830` | `0.016` | `0.014` |
+| `v15_pure` | `ID 1074260` (`sub_v15_pure.zip`) | `0.474` | `0.723` | **`0.106`** | `0.594` | `0.761` | `0.831` | `0.016` | `0.014` |
 | `v16_pure` | `ID 1074946` (`sub_v16_pure.zip`) | `0.489` | `0.744` | **`0.106`** | `0.618` | `0.776` | `0.836` | **`0.016`** | **`0.011`** |
 | `v17_pure` | `ID 1075467` (`sub_v17_pure.zip`) | `0.489` | `0.746` | **`0.106`** | `0.617` | `0.779` | `0.835` | **`0.016`** | **`0.011`** |
-| `v17_ext` (`#2`) | `ID 1075486` (`FiMaximizer`, `sub_v17_ext.zip`) | `0.490` | `0.746` | **`0.106`** | `0.618` | `0.778` | `0.836` | **`0.016`** | **`0.011`** |
-| **`v18_pure` (`#1`)** | **`ID 1079770` (`IDEKA`, `sub_v18_pure.zip`)** | **`0.493`** | **`0.755`** | **`0.106`** | **`0.619`** | **`0.781`** | **`0.842`** | **`0.016`** | **`0.011`** |
+| `v17_ext` | `ID 1075486` (`FiMaximizer`, `sub_v17_ext.zip`) | `0.490` | `0.746` | **`0.106`** | `0.618` | `0.778` | `0.836` | **`0.016`** | **`0.011`** |
+| **`v18_pure` (Final)** | **`ID 1079770` (`IDEKA`, `sub_v18_pure.zip`)** | **`0.493`** | **`0.755`** | **`0.106`** | **`0.619`** | **`0.781`** | **`0.842`** | **`0.016`** | **`0.011`** |
 
 ## Verified Dual-CV Performance (`5-Fold Tree-CV` & `Unseen-Group LOPO/LOSO`)
 
@@ -139,3 +139,17 @@ Rebuilding Stage-2 from scratch inside an isolated sandbox (`python src/rebuild.
 - `stem_references.csv`: `16,557 / 16,557` rows (`64/64` trees), `max(|dZ|) = 0.00e+00`, `max(|dD|) = 0.00e+00`, byte-for-byte identical CSV.
 - `preds/v18_board_eval.json`: exact match across all `5f`, `grp`, and 2000-rep bootstrap fields.
 - `--build-only` (`v8b`, `v10`, `v11`, `v14`, `v15`) and 1-tree raw-`.laz` prep smoke tests (`101` FI TLS, `plot11_tree6` NO UAV across `prep_caches`, `prep_mv_cyl`, and `prep_geo_v18`) also matched baselines with `maxdiff = 0.00e+00`.
+
+## Archive Note
+
+This repository (`https://github.com/kei-kochiya/ForWood-Ichika`) is the final archived Review-phase release for the FOR-wood benchmark submission **`IDEKA`** (`v18_pure` + `stem_v15`, Codabench `ID 1079770`, Board Skill `0.493`, Stem RMSE `0.011`, final benchmark phase rank `#8`). Local datasets, virtual environments, and intermediate caches have been cleared from the development machine; to reproduce from a fresh clone:
+
+```powershell
+git clone https://github.com/kei-kochiya/ForWood-Ichika.git
+cd ForWood-Ichika
+uv venv .venv
+uv pip install --python .venv\Scripts\python.exe torch --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+# Place the FOR-wood dataset under data/ST_WhorlDetection_StemEstimation/{train,test}/
+.\.venv\Scripts\python.exe src\rebuild.py --mode full --eval --audit
+```
